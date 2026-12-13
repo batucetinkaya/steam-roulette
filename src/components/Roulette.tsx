@@ -10,9 +10,13 @@ import {
 
 interface RouletteProps {
     games: SteamGame[];
+    weightedMode: boolean;
 }
 
-export default function Roulette({ games }: RouletteProps) {
+export default function Roulette({
+    games,
+    weightedMode,
+}: RouletteProps) {
     const [items, setItems] = useState<SteamGame[]>([]);
     const [winner, setWinner] = useState<SteamGame | null>(null);
     const [isSpinning, setIsSpinning] = useState(false);
@@ -26,7 +30,7 @@ export default function Roulette({ games }: RouletteProps) {
         setIsSpinning(true);
         setWinner(null);
 
-        const result = generateRoulette(games);
+        const result = generateRoulette(games, weightedMode);
 
         animationRef.current?.cancel();
 

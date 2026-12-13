@@ -9,3 +9,10 @@ export interface SteamLibrary {
   game_count: number;
   games: SteamGame[];
 }
+
+export interface GameFilters {
+  neverPlayed: boolean;
+  minPlaytime: number | null;
+  maxPlaytime: number | null;
+  weightedMode: boolean;
+}
