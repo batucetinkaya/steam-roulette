@@ -9,7 +9,16 @@ import FilterPanel from "@/components/FilterPanel";
 import LibraryToolbar from "@/components/LibraryToolbar";
 
 // Services
-import { getSteamGames } from "@/services/steamService";
+import {
+    getSteamGames,
+    SteamError,
+} from "@/services/steamService";
+
+import type {
+    SteamErrorCode,
+} from "@/services/steamService";
+
+import LibraryError from "@/components/LibraryError";
 
 // Utilities
 import { defaultFilters, filterGames } from "@/utils/filters";
@@ -55,7 +64,14 @@ export default function Dashboard({
 
     const [loading, setLoading] = useState(true);
 
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] =
+        useState<SteamErrorCode | null>(null);
+
+    const [retryCount, setRetryCount] = useState(0);
+
+    // ==========================================
+    // FETCH STEAM GAMES
+    // ==========================================
 
     // ==========================================
     // FETCH STEAM GAMES
@@ -72,15 +88,30 @@ export default function Dashboard({
 
                 setGames(data.games);
 
-                setExcludedGames(loadExcludedGames(steamId));
+                setExcludedGames(
+                    loadExcludedGames(steamId)
+                );
 
                 setStorageReady(true);
+
+                setError(null);
+
             } catch (error) {
                 if (cancelled) return;
 
-                console.error(error);
+                if (error instanceof SteamError) {
 
-                setError("Could not load your Steam library.");
+                    if (error.code === "UNAUTHORIZED") {
+                        window.location.replace("/");
+                        return;
+                    }
+
+                    setError(error.code);
+
+                } else {
+                    setError("INTERNAL_ERROR");
+                }
+
             } finally {
                 if (!cancelled) {
                     setLoading(false);
@@ -93,17 +124,18 @@ export default function Dashboard({
         return () => {
             cancelled = true;
         };
-    }, [steamId]);
+
+    }, [steamId, retryCount]);
 
     // ==========================================
     // SAVE GAME SELECTIONS
     // ==========================================
 
     useEffect(() => {
-  if (!storageReady) return;
+        if (!storageReady) return;
 
-  saveExcludedGames(excludedGames, steamId);
-}, [excludedGames, storageReady, steamId]);
+        saveExcludedGames(excludedGames, steamId);
+    }, [excludedGames, storageReady, steamId]);
 
     // ==========================================
     // APPLY PLAYTIME FILTERS
@@ -170,6 +202,17 @@ export default function Dashboard({
     // ==========================================
     // TOGGLE SINGLE GAME
     // ==========================================
+
+    // ==========================================
+    // RETRY LIBRARY FETCH
+    // ==========================================
+
+    function handleRetry() {
+        setLoading(true);
+        setError(null);
+
+        setRetryCount((previous) => previous + 1);
+    }
 
     function toggleGame(appId: number) {
         setExcludedGames((previous) => {
@@ -264,11 +307,16 @@ export default function Dashboard({
     // ERROR SCREEN
     // ==========================================
 
+    // ==========================================
+    // ERROR SCREEN
+    // ==========================================
+
     if (error) {
         return (
-            <main className="flex min-h-screen items-center justify-center bg-zinc-950 text-red-400">
-                <p>{error}</p>
-            </main>
+            <LibraryError
+                errorCode={error}
+                onRetry={handleRetry}
+            />
         );
     }
 
