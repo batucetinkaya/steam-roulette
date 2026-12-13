@@ -2,20 +2,33 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+// Components
 import GameCard from "@/components/GameCard";
 import Roulette from "@/components/Roulette";
 import FilterPanel from "@/components/FilterPanel";
+import LibraryToolbar from "@/components/LibraryToolbar";
 
+// Services
 import { getSteamGames } from "@/services/steamService";
 
+// Utilities
 import { defaultFilters, filterGames } from "@/utils/filters";
 import { calculateProbabilities } from "@/utils/probability";
+import { sortGames } from "@/utils/sorting";
 
+import {
+  saveExcludedGames,
+  loadExcludedGames,
+} from "@/utils/storage";
+
+// Types
 import type { SteamGame, GameFilters } from "@/types/steam";
+import type { SortOption } from "@/utils/sorting";
 
 export default function Home() {
-
-  // States
+  // ==========================================
+  // STATES
+  // ==========================================
 
   const [games, setGames] = useState<SteamGame[]>([]);
 
@@ -25,36 +38,79 @@ export default function Home() {
   const [excludedGames, setExcludedGames] =
     useState<Set<number>>(new Set());
 
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const [sortOption, setSortOption] =
+    useState<SortOption>("name-asc");
+
+  const [selectedOnly, setSelectedOnly] = useState(false);
+
+  const [storageReady, setStorageReady] = useState(false);
+
   const [loading, setLoading] = useState(true);
 
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch Steam Games
+  // ==========================================
+  // FETCH STEAM GAMES
+  // ==========================================
 
   useEffect(() => {
+    let cancelled = false;
+
     async function loadGames() {
       try {
         const data = await getSteamGames();
 
+        if (cancelled) return;
+
         setGames(data.games);
+
+        // Load saved game selections
+        setExcludedGames(loadExcludedGames());
+
+        setStorageReady(true);
       } catch (error) {
+        if (cancelled) return;
+
         console.error(error);
+
         setError("Could not load your Steam library.");
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
 
     loadGames();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  // Apply Filters
+  // ==========================================
+  // SAVE GAME SELECTIONS
+  // ==========================================
+
+  useEffect(() => {
+    if (!storageReady) return;
+
+    saveExcludedGames(excludedGames);
+  }, [excludedGames, storageReady]);
+
+  // ==========================================
+  // APPLY PLAYTIME FILTERS
+  // ==========================================
 
   const filteredGames = useMemo(() => {
     return filterGames(games, filters);
   }, [games, filters]);
 
-  // Apply Manual Selection
+  // ==========================================
+  // APPLY MANUAL SELECTION
+  // ==========================================
 
   const selectedGames = useMemo(() => {
     return filteredGames.filter(
@@ -62,7 +118,9 @@ export default function Home() {
     );
   }, [filteredGames, excludedGames]);
 
-  // Calculate Probabilities
+  // ==========================================
+  // CALCULATE WINNING PROBABILITIES
+  // ==========================================
 
   const probabilities = useMemo(() => {
     return calculateProbabilities(
@@ -71,7 +129,42 @@ export default function Home() {
     );
   }, [selectedGames, filters.weightedMode]);
 
-  // Toggle Single Game
+  // ==========================================
+  // SEARCH AND SORT LIBRARY
+  // ==========================================
+
+  const visibleGames = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    const results = filteredGames.filter((game) => {
+      const matchesSearch = game.name
+        .toLowerCase()
+        .includes(query);
+
+      const matchesSelection =
+        !selectedOnly || !excludedGames.has(game.appid);
+
+      return matchesSearch && matchesSelection;
+    });
+
+    return sortGames(
+      results,
+      sortOption,
+      probabilities,
+      excludedGames
+    );
+  }, [
+    filteredGames,
+    searchQuery,
+    selectedOnly,
+    sortOption,
+    probabilities,
+    excludedGames,
+  ]);
+
+  // ==========================================
+  // TOGGLE SINGLE GAME
+  // ==========================================
 
   function toggleGame(appId: number) {
     setExcludedGames((previous) => {
@@ -87,9 +180,43 @@ export default function Home() {
     });
   }
 
-  // Select All Filtered Games
+  // ==========================================
+  // SELECT ALL VISIBLE GAMES
+  // ==========================================
 
   function selectAllGames() {
+    setExcludedGames((previous) => {
+      const updated = new Set(previous);
+
+      visibleGames.forEach((game) => {
+        updated.delete(game.appid);
+      });
+
+      return updated;
+    });
+  }
+
+  // ==========================================
+  // DESELECT ALL VISIBLE GAMES
+  // ==========================================
+
+  function deselectAllGames() {
+    setExcludedGames((previous) => {
+      const updated = new Set(previous);
+
+      visibleGames.forEach((game) => {
+        updated.add(game.appid);
+      });
+
+      return updated;
+    });
+  }
+
+  // ==========================================
+  // RESTORE ALL FILTERED GAMES
+  // ==========================================
+
+  function restoreAllGames() {
     setExcludedGames((previous) => {
       const updated = new Set(previous);
 
@@ -99,23 +226,24 @@ export default function Home() {
 
       return updated;
     });
+
+    setSelectedOnly(false);
+    setSearchQuery("");
   }
 
-  // Deselect All Filtered Games
+  // ==========================================
+  // CLEAR SEARCH AND FILTERS
+  // ==========================================
 
-  function deselectAllGames() {
-    setExcludedGames((previous) => {
-      const updated = new Set(previous);
-
-      filteredGames.forEach((game) => {
-        updated.add(game.appid);
-      });
-
-      return updated;
-    });
+  function clearSearchAndFilters() {
+    setSearchQuery("");
+    setSelectedOnly(false);
+    setFilters(defaultFilters);
   }
 
-  // Loading Screen
+  // ==========================================
+  // LOADING SCREEN
+  // ==========================================
 
   if (loading) {
     return (
@@ -127,7 +255,9 @@ export default function Home() {
     );
   }
 
-  // Error Screen
+  // ==========================================
+  // ERROR SCREEN
+  // ==========================================
 
   if (error) {
     return (
@@ -137,28 +267,42 @@ export default function Home() {
     );
   }
 
+  // ==========================================
+  // MAIN PAGE
+  // ==========================================
+
   return (
     <main className="min-h-screen bg-zinc-950 px-6 py-12 text-white">
 
       <div className="mx-auto max-w-7xl">
 
-        {/* Header */}
+        {/* ======================================
+            HEADER
+        ====================================== */}
 
         <h1 className="text-4xl font-bold">
-          Steam <span className="text-blue-500">Roulette</span>
+          Steam{" "}
+          <span className="text-blue-500">
+            Roulette
+          </span>
         </h1>
 
         <p className="mt-2 text-zinc-400">
           {games.length} games in your library
         </p>
 
-        {/* Roulette & Filters */}
+        {/* ======================================
+            ROULETTE AND FILTERS
+        ====================================== */}
 
         <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
+
+          {/* Roulette Section */}
 
           <div className="min-w-0 lg:col-span-2">
 
             {selectedGames.length > 0 ? (
+
               <Roulette
                 key={JSON.stringify([
                   filters,
@@ -167,7 +311,11 @@ export default function Home() {
                 games={selectedGames}
                 weightedMode={filters.weightedMode}
               />
+
             ) : (
+
+              /* Empty Roulette */
+
               <div className="flex min-h-80 items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
 
                 <div className="text-center">
@@ -184,21 +332,37 @@ export default function Home() {
                       : "Select games from your library."}
                   </p>
 
-                  {filteredGames.length > 0 && (
+                  {filteredGames.length > 0 ? (
+
                     <button
-                      onClick={selectAllGames}
+                      type="button"
+                      onClick={restoreAllGames}
                       className="mt-5 cursor-pointer rounded-lg bg-blue-600 px-6 py-3 font-medium transition hover:bg-blue-500"
                     >
                       Select All Games
                     </button>
+
+                  ) : (
+
+                    <button
+                      type="button"
+                      onClick={clearSearchAndFilters}
+                      className="mt-5 cursor-pointer rounded-lg bg-blue-600 px-6 py-3 font-medium transition hover:bg-blue-500"
+                    >
+                      Reset Filters
+                    </button>
+
                   )}
 
                 </div>
 
               </div>
+
             )}
 
           </div>
+
+          {/* Filter Panel */}
 
           <FilterPanel
             filters={filters}
@@ -209,7 +373,9 @@ export default function Home() {
 
         </div>
 
-        {/* Library Header */}
+        {/* ======================================
+            LIBRARY HEADER
+        ====================================== */}
 
         <div className="mt-14 flex flex-wrap items-center justify-between gap-4">
 
@@ -220,51 +386,86 @@ export default function Home() {
             </h2>
 
             <p className="mt-1 text-sm text-zinc-400">
+
               <span className="font-semibold text-blue-400">
                 {selectedGames.length}
               </span>
+
               {" "}of {filteredGames.length} games selected
+
             </p>
 
           </div>
 
-          {/* Selection Buttons */}
+          <span className="text-sm text-zinc-400">
+            Showing {visibleGames.length} games
+          </span>
 
-          <div className="flex gap-3">
+        </div>
+
+        {/* ======================================
+            LIBRARY TOOLBAR
+        ====================================== */}
+
+        <LibraryToolbar
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          sortOption={sortOption}
+          setSortOption={setSortOption}
+          selectedOnly={selectedOnly}
+          setSelectedOnly={setSelectedOnly}
+          onSelectAll={selectAllGames}
+          onDeselectAll={deselectAllGames}
+          visibleCount={visibleGames.length}
+        />
+
+        {/* ======================================
+            GAME CARDS
+        ====================================== */}
+
+        {visibleGames.length > 0 ? (
+
+          <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+
+            {visibleGames.map((game) => (
+
+              <GameCard
+                key={game.appid}
+                game={game}
+                isSelected={!excludedGames.has(game.appid)}
+                probability={probabilities.get(game.appid) ?? 0}
+                onToggle={toggleGame}
+              />
+
+            ))}
+
+          </div>
+
+        ) : (
+
+          /* Empty Library */
+
+          <div className="mt-8 rounded-xl border border-zinc-800 bg-zinc-900/50 py-16 text-center">
+
+            <h3 className="text-xl font-semibold">
+              No games found
+            </h3>
+
+            <p className="mt-2 text-zinc-400">
+              Try changing your search or filters.
+            </p>
 
             <button
-              onClick={selectAllGames}
-              className="cursor-pointer rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-2 text-sm font-medium text-blue-400 transition hover:bg-blue-500/20"
+              type="button"
+              onClick={clearSearchAndFilters}
+              className="mt-5 cursor-pointer text-sm text-blue-400 transition hover:text-blue-300 hover:underline"
             >
-              Select All
-            </button>
-
-            <button
-              onClick={deselectAllGames}
-              className="cursor-pointer rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-300 transition hover:bg-zinc-800"
-            >
-              Deselect All
+              Clear search and filters
             </button>
 
           </div>
 
-        </div>
-
-        {/* Game Cards */}
-
-        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-
-          {filteredGames.map((game) => (
-            <GameCard
-              key={game.appid}
-              game={game}
-              isSelected={!excludedGames.has(game.appid)}
-              probability={probabilities.get(game.appid) ?? 0}
-              onToggle={toggleGame}
-            />
-          ))}
-
-        </div>
+        )}
 
       </div>
 
