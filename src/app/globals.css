@@ -45,3 +45,44 @@ body {
     animation: none;
   }
 }
+
+/* ==========================================
+   LANDING PAGE
+========================================== */
+
+@keyframes landingBackground {
+  0% {
+    transform: rotate(-12deg) translateY(0);
+  }
+
+  100% {
+    transform: rotate(-12deg) translateY(-60px);
+  }
+}
+
+.landing-background {
+  animation: landingBackground 20s ease-in-out infinite alternate;
+}
+
+@keyframes landingHero {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.landing-hero {
+  animation: landingHero 0.8s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-background,
+  .landing-hero {
+    animation: none;
+  }
+}
