@@ -16,3 +16,13 @@ export interface GameFilters {
   maxPlaytime: number | null;
   weightedMode: boolean;
 }
+
+export interface SteamUser {
+  steamId: string;
+  username: string;
+  avatar: string;
+  avatarMedium: string;
+  avatarFull: string;
+  profileUrl: string;
+  personaState: number;
+}
