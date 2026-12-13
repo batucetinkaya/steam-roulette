@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import GameCard from "@/components/GameCard";
 import { getSteamGames } from "@/services/steamService";
 import type { SteamGame } from "@/types/steam";
+import Roulette from "@/components/Roulette";
 
 export default function Home() {
   const [games, setGames] = useState<SteamGame[]>([]);
@@ -57,6 +58,14 @@ export default function Home() {
         <p className="mt-2 text-zinc-400">
           {games.length} games in your library
         </p>
+        
+        <div className="mt-10">
+          <Roulette games={games} />
+        </div>
+
+        <h2 className="mt-14 text-2xl font-bold">
+          Your Library
+        </h2>
 
         <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
 
