@@ -3,12 +3,12 @@
 import { useEffect, useRef } from "react";
 
 import {
-  X,
-  Play,
-  RotateCcw,
-  ExternalLink,
-  Clock,
-  Trophy,
+    X,
+    Play,
+    RotateCcw,
+    ExternalLink,
+    Clock,
+    Trophy,
 } from "lucide-react";
 
 import GameCover from "@/components/GameCover";
@@ -16,176 +16,176 @@ import GameCover from "@/components/GameCover";
 import type { SteamGame } from "@/types/steam";
 
 interface WinnerModalProps {
-  game: SteamGame;
-  onClose: () => void;
-  onSpinAgain: () => void;
+    game: SteamGame;
+    onClose: () => void;
+    onSpinAgain: () => void;
 }
 
 export default function WinnerModal({
-  game,
-  onClose,
-  onSpinAgain,
+    game,
+    onClose,
+    onSpinAgain,
 }: WinnerModalProps) {
 
-  const dialogRef = useRef<HTMLDialogElement>(null);
+    const dialogRef = useRef<HTMLDialogElement>(null);
 
-  const playtimeHours = (
-    game.playtime_forever / 60
-  ).toFixed(1);
+    const playtimeHours = (
+        game.playtime_forever / 60
+    ).toFixed(1);
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
+    useEffect(() => {
+        const dialog = dialogRef.current;
 
-    const timer = setTimeout(() => {
-      dialog?.showModal();
-    }, 500);
+        const timer = setTimeout(() => {
+            dialog?.showModal();
+        }, 500);
 
-    return () => {
-      clearTimeout(timer);
-      dialog?.close();
-    };
-  }, []);
+        return () => {
+            clearTimeout(timer);
+            dialog?.close();
+        };
+    }, []);
 
-  return (
-    <dialog
-      ref={dialogRef}
-      onCancel={onClose}
-      aria-labelledby="winner-title"
-      className="winner-modal fixed inset-0 m-auto w-[92%] max-w-lg overflow-y-auto rounded-2xl border border-blue-500/40 bg-zinc-900 p-0 text-white shadow-[0_0_80px_rgba(59,130,246,0.25)] backdrop:bg-black/80 backdrop:backdrop-blur-md"
-    >
-
-      <div className="relative">
-
-        {/* Close Button */}
-
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="absolute right-4 top-4 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-black/70 text-white transition hover:bg-red-500"
+    return (
+        <dialog
+            ref={dialogRef}
+            onCancel={onClose}
+            aria-labelledby="winner-title"
+            className="winner-modal fixed inset-0 m-auto w-[92%] max-w-lg overflow-y-auto rounded-2xl border border-blue-500/40 bg-zinc-900 p-0 text-white shadow-[0_0_80px_rgba(59,130,246,0.25)] backdrop:bg-black/80 backdrop:backdrop-blur-md"
         >
-          <X size={19} />
-        </button>
 
-        {/* Game Cover */}
+            <div className="relative">
 
-        <div className="relative">
+                {/* Close Button */}
 
-          <GameCover
-            appId={game.appid}
-            name={game.name}
-            eager
-          />
+                <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Close"
+                    className="absolute right-4 top-4 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-black/70 text-white transition hover:bg-red-500"
+                >
+                    <X size={19} />
+                </button>
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-zinc-900 to-transparent" />
+                {/* Game Cover */}
 
-        </div>
+                <div className="relative">
 
-        {/* Content */}
+                    <GameCover
+                        appId={game.appid}
+                        name={game.name}
+                        eager
+                    />
 
-        <div className="px-7 pb-7 pt-4 text-center">
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-zinc-900 to-transparent" />
 
-          {/* Winner Label */}
+                </div>
 
-          <div className="mb-4 flex items-center justify-center gap-2 text-blue-400">
+                {/* Content */}
 
-            <Trophy size={17} />
+                <div className="px-7 pb-7 pt-4 text-center">
 
-            <p className="text-xs font-bold tracking-[0.25em]">
-              YOUR NEXT GAME IS
-            </p>
+                    {/* Winner Label */}
 
-          </div>
+                    <div className="mb-4 flex items-center justify-center gap-2 text-blue-400">
 
-          {/* Title */}
+                        <Trophy size={17} />
 
-          <h2
-            id="winner-title"
-            className="text-3xl font-bold tracking-tight"
-          >
-            {game.name}
-          </h2>
+                        <p className="text-xs font-bold tracking-[0.25em]">
+                            YOUR NEXT GAME IS
+                        </p>
 
-          {/* Playtime */}
+                    </div>
 
-          <div className="mt-5 flex justify-center">
+                    {/* Title */}
 
-            {game.playtime_forever === 0 ? (
+                    <h2
+                        id="winner-title"
+                        className="text-3xl font-bold tracking-tight"
+                    >
+                        {game.name}
+                    </h2>
 
-              <span className="flex items-center gap-2 rounded-full border border-green-500/20 bg-green-500/10 px-4 py-2 text-sm text-green-400">
+                    {/* Playtime */}
 
-                <Clock size={15} />
+                    <div className="mt-5 flex justify-center">
 
-                Never played
+                        {game.playtime_forever === 0 ? (
 
-              </span>
+                            <span className="flex items-center gap-2 rounded-full border border-green-500/20 bg-green-500/10 px-4 py-2 text-sm text-green-400">
 
-            ) : (
+                                <Clock size={15} />
 
-              <span className="flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm text-zinc-300">
+                                Never played
 
-                <Clock size={15} />
+                            </span>
 
-                {playtimeHours} hours played
+                        ) : (
 
-              </span>
+                            <span className="flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm text-zinc-300">
 
-            )}
+                                <Clock size={15} />
 
-          </div>
+                                {playtimeHours} hours played
 
-          {/* Buttons */}
+                            </span>
 
-          <div className="mt-8 flex flex-col gap-3">
+                        )}
 
-            {/* Play Now */}
+                    </div>
 
-            <a
-              href={`steam://run/${game.appid}`}
-              className="flex items-center justify-center gap-3 rounded-xl bg-green-600 py-4 text-lg font-bold transition hover:bg-green-500 hover:shadow-[0_0_25px_rgba(34,197,94,0.25)] active:scale-95"
-            >
+                    {/* Buttons */}
 
-              <Play size={20} fill="currentColor" />
+                    <div className="mt-8 flex flex-col gap-3">
 
-              Play Now
+                        {/* Play Now */}
 
-            </a>
+                        <a
+                            href={`steam://run/${game.appid}`}
+                            className="flex items-center justify-center gap-3 rounded-xl bg-green-600 py-4 text-lg font-bold transition hover:bg-green-500 hover:shadow-[0_0_25px_rgba(34,197,94,0.25)] active:scale-95"
+                        >
 
-            {/* Spin Again */}
+                            <Play size={20} fill="currentColor" />
 
-            <button
-              type="button"
-              onClick={onSpinAgain}
-              className="flex cursor-pointer items-center justify-center gap-3 rounded-xl bg-blue-600 py-4 text-lg font-bold transition hover:bg-blue-500 hover:shadow-[0_0_25px_rgba(59,130,246,0.25)] active:scale-95"
-            >
+                            Play Now
 
-              <RotateCcw size={20} />
+                        </a>
 
-              Spin Again
+                        {/* Spin Again */}
 
-            </button>
+                        <button
+                            type="button"
+                            onClick={onSpinAgain}
+                            className="flex cursor-pointer items-center justify-center gap-3 rounded-xl bg-blue-600 py-4 text-lg font-bold transition hover:bg-blue-500 hover:shadow-[0_0_25px_rgba(59,130,246,0.25)] active:scale-95"
+                        >
 
-            {/* Steam Store */}
+                            <RotateCcw size={20} />
 
-            <a
-              href={`https://store.steampowered.com/app/${game.appid}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 rounded-xl border border-zinc-700 py-3 text-sm text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
-            >
+                            Spin Again
 
-              <ExternalLink size={16} />
+                        </button>
 
-              View on Steam
+                        {/* Steam Store */}
 
-            </a>
+                        <a
+                            href={`https://store.steampowered.com/app/${game.appid}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center justify-center gap-2 rounded-xl border border-zinc-700 py-3 text-sm text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+                        >
 
-          </div>
+                            <ExternalLink size={16} />
 
-        </div>
+                            View on Steam
 
-      </div>
+                        </a>
 
-    </dialog>
-  );
+                    </div>
+
+                </div>
+
+            </div>
+
+        </dialog>
+    );
 }

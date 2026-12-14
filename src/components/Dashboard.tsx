@@ -29,7 +29,7 @@ import type {
 import LibraryError from "@/components/LibraryError";
 
 // Utilities
-import { defaultFilters, filterGames } from "@/utils/filters";
+import { defaultFilters, filterGames, type LibraryFilters } from "@/utils/filters";
 import { calculateProbabilities } from "@/utils/probability";
 import { sortGames } from "@/utils/sorting";
 
@@ -39,7 +39,7 @@ import {
 } from "@/utils/storage";
 
 // Types
-import type { SteamGame, GameFilters } from "@/types/steam";
+import type { SteamGame } from "@/types/steam";
 import type { SortOption } from "@/utils/sorting";
 
 const GAMES_PER_PAGE = 12;
@@ -58,7 +58,7 @@ export default function Dashboard({
     const [games, setGames] = useState<SteamGame[]>([]);
 
     const [filters, setFilters] =
-        useState<GameFilters>(defaultFilters);
+        useState<LibraryFilters>(defaultFilters);
 
     const [excludedGames, setExcludedGames] =
         useState<Set<number>>(new Set());
@@ -151,7 +151,7 @@ export default function Dashboard({
     }, [excludedGames, storageReady, steamId]);
 
     // ==========================================
-    // APPLY PLAYTIME FILTERS
+    // APPLY LIBRARY FILTERS
     // ==========================================
 
     const filteredGames = useMemo(() => {
@@ -394,7 +394,7 @@ export default function Dashboard({
 
                     {/* Roulette Section */}
 
-                    <div className="min-w-0 lg:col-span-2">
+                    <div className="min-w-0 self-start lg:col-span-2">
 
                         {selectedGames.length > 0 ? (
 
@@ -460,6 +460,8 @@ export default function Dashboard({
                     {/* Filter Panel */}
 
                     <FilterPanel
+                        excludedGames={excludedGames}
+                        games={games}
                         filters={filters}
                         setFilters={(newFilters) => {
                             setFilters(newFilters);

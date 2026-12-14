@@ -376,11 +376,11 @@ export default function Roulette({
 
                                 {/* Game Cover */}
 
-                               <GameCover
-  appId={game.appid}
-  name={game.name}
-  eager
-/>
+                                <GameCover
+                                    appId={game.appid}
+                                    name={game.name}
+                                    eager
+                                />
 
                                 {/* Game Name */}
 

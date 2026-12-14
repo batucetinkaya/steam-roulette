@@ -286,17 +286,17 @@ export default function Navbar({
                                 </a>
 
                                 <button
-  type="button"
-  onClick={handleLogout}
-  disabled={isLoggingOut}
-  className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-left text-sm text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
->
+                                    type="button"
+                                    onClick={handleLogout}
+                                    disabled={isLoggingOut}
+                                    className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-left text-sm text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
+                                >
 
-  <LogOut size={16} />
+                                    <LogOut size={16} />
 
-  {isLoggingOut ? "Logging out..." : "Log Out"}
+                                    {isLoggingOut ? "Logging out..." : "Log Out"}
 
-</button>
+                                </button>
 
                                 {logoutError && (
                                     <p className="px-3 py-2 text-xs text-red-400">
