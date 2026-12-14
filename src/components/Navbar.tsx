@@ -1,6 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import {
+    ChevronDown,
+    ExternalLink,
+    LogOut,
+} from "lucide-react";
 
 import {
     useEffect,
@@ -157,13 +162,28 @@ export default function Navbar({
 
                 {/* Logo */}
 
-                <div className="text-xl font-bold tracking-tight sm:text-2xl">
+                {/* Logo */}
 
-                    Steam{" "}
+                <div className="flex items-center gap-3">
 
-                    <span className="text-blue-500">
-                        Roulette
-                    </span>
+                    <Image
+                        src="/logo.svg"
+                        alt=""
+                        width={42}
+                        height={42}
+                        priority
+                        className="transition-transform duration-300 hover:rotate-12 hover:scale-110"
+                    />
+
+                    <div className="text-xl font-bold tracking-tight sm:text-2xl">
+
+                        Steam{" "}
+
+                        <span className="text-blue-500">
+                            Roulette
+                        </span>
+
+                    </div>
 
                 </div>
 
@@ -206,10 +226,10 @@ export default function Navbar({
                             {user && (
                                 <div
                                     className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-zinc-900 ${user.personaState === 1
-                                            ? "bg-green-500"
-                                            : user.personaState > 1
-                                                ? "bg-yellow-500"
-                                                : "bg-zinc-500"
+                                        ? "bg-green-500"
+                                        : user.personaState > 1
+                                            ? "bg-yellow-500"
+                                            : "bg-zinc-500"
                                         }`}
                                 />
                             )}
@@ -224,12 +244,11 @@ export default function Navbar({
 
                         {/* Dropdown Arrow */}
 
-                        <span
-                            className={`text-xs text-zinc-400 transition-transform ${isOpen ? "rotate-180" : ""
+                        <ChevronDown
+                            size={17}
+                            className={`text-zinc-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""
                                 }`}
-                        >
-                            ▼
-                        </span>
+                        />
 
                     </button>
 
@@ -257,21 +276,27 @@ export default function Navbar({
                                     href={`https://steamcommunity.com/profiles/${steamId}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="block rounded-lg px-3 py-3 text-sm text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
+                                    className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
                                 >
-                                    View Steam Profile ↗
+
+                                    <ExternalLink size={16} />
+
+                                    View Steam Profile
+
                                 </a>
 
                                 <button
-                                    type="button"
-                                    onClick={handleLogout}
-                                    disabled={isLoggingOut}
-                                    className="w-full cursor-pointer rounded-lg px-3 py-3 text-left text-sm text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
-                                >
-                                    {isLoggingOut
-                                        ? "Logging out..."
-                                        : "Log Out"}
-                                </button>
+  type="button"
+  onClick={handleLogout}
+  disabled={isLoggingOut}
+  className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-left text-sm text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
+>
+
+  <LogOut size={16} />
+
+  {isLoggingOut ? "Logging out..." : "Log Out"}
+
+</button>
 
                                 {logoutError && (
                                     <p className="px-3 py-2 text-xs text-red-400">

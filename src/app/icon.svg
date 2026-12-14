@@ -1,0 +1,78 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 256 256"
+  fill="none"
+>
+  <defs>
+    <linearGradient id="back" x1="0" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#00D9FF"/>
+      <stop offset="100%" stop-color="#4834F5"/>
+    </linearGradient>
+
+    <linearGradient id="front" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="48%" stop-color="#1685FF"/>
+      <stop offset="100%" stop-color="#6030FA"/>
+    </linearGradient>
+
+    <mask id="cardGap">
+      <rect width="256" height="256" fill="white"/>
+      <rect
+        x="71"
+        y="49"
+        width="162"
+        height="190"
+        rx="27"
+        fill="black"
+        transform="rotate(12 152 144)"
+      />
+    </mask>
+
+    <mask id="question">
+      <rect width="256" height="256" fill="white"/>
+
+      <path
+        d="M119 117
+           C119 78 186 78 186 115
+           C186 141 151 139 151 161"
+        stroke="black"
+        stroke-width="19"
+        stroke-linecap="butt"
+        fill="none"
+      />
+
+      <rect
+        x="141"
+        y="178"
+        width="20"
+        height="20"
+        rx="2"
+        fill="black"
+      />
+    </mask>
+  </defs>
+
+  <g mask="url(#cardGap)">
+    <rect
+      x="30"
+      y="29"
+      width="145"
+      height="180"
+      rx="23"
+      fill="url(#back)"
+      transform="rotate(-16 102.5 119)"
+    />
+  </g>
+
+  <g transform="rotate(12 152 144)">
+    <rect
+      x="79"
+      y="57"
+      width="146"
+      height="174"
+      rx="21"
+      fill="url(#front)"
+      mask="url(#question)"
+    />
+  </g>
+</svg>
